@@ -1,29 +1,43 @@
 package com.korit.springboot.controller;
 
 import com.korit.springboot.dto.CreateUserReqDto;
+import com.korit.springboot.entity.UserEntity;
+import com.korit.springboot.mapper.UserMapper;
 import com.korit.springboot.service.UserService;
 import jakarta.validation.Valid;
+import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.MethodParameter;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Map;
+
 
 // 1
 @RestController
+@RequiredArgsConstructor // <-- final 붙은 애들만 생성자 생성해줌
 public class UserController {
 
-  @Autowired
-    private UserService userService;
+//  @Autowired
+    private final UserService userService;
 
-    @PostMapping("/users")
-    public ResponseEntity<?> create(@Valid @RequestBody CreateUserReqDto dto) {
-        userService.createUser(dto);
-        return ResponseEntity.ok().build();
+    @PostMapping("/api/users")
+    // post/Json이면 @ReqBody get은 @ReqParam
+    public ResponseEntity<Map<String, Integer>> create(@Valid @RequestBody CreateUserReqDto dto) {
+        userService.duplicatedUsername(dto.getUsername());
+        int createdUserId = userService.createUser(dto);
+        return ResponseEntity.ok(Map.of("createdUsrId", createdUserId));
     }
 
+
 }
+
 //
 //    @GetMapping("/users")
 //    public Map<String, String> getUsers(HttpServletResponse response) {

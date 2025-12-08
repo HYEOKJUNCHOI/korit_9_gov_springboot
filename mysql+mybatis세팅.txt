@@ -31,3 +31,46 @@ SB
     ㄴ> 컴포넌트가 인스턴스화가 되면 Bean이라 부른다.
     @Component 관련 @을 붙이면 IoC컨테이너에 담는 행위 [싱글톤 구현 및 자동생성 조립]
 
+==
+
+CRUD 에 맞춰서 메서드 외울것
+
+POST 를 보면 / db에 데이터를 집어넣으려고 생각해야한다.
+
+컨트롤 / 디티오 ///// 맵퍼 / 엔티티
+
+POST --->
+★ DTO 설계 (유효성 검사필 / Validation) -->
+★ Controller(요청/응답만 나머지는 Service)
+    @RestController / @PostMMapping / @RequestBody(JSON) / @Valued -->
+    ㄴResponseEntity<T>
+                     ㄴ BodyDataType
+★ Entity --> Class명 = 테이블명+Entity (ex)User_tb 이라면 UserEntity
+    필드명 = 컬럼정보와 동일해야한다.
+★ Mapper interface -->
+    Mapper에 insert는 실행결과[성공횟수]는 int로 받는다. 메서드명[insert] (매개변수) <- Entity객체 주입
+    -테이블 정보는 Entity다.
+
+    -int insert (Entity)
+    -int update (Entity)
+    -int delete (int id);
+    select 아니면 리턴타입 다 int 다.
+
+    -put은 전체수정 / patch는 부분수정 :기존데이터 select먼저 해서 들고오고 부분수정
+
+    xml -> namespace를 Mapper interface 맞춰주기 [임플리먼츠랑 동일한것]
+
+★ Service
+    매개변수 타입 정하기
+(POST 일때) public void ___(매개변수.dto)
+    Dto -> Entity 변환과정 필요
+    ㄴtoEntity를 Dto에다 만듬
+    (반대로 get할땐 toDto를 Entity)
+
+    C->S->M  //
+
+    요청은 Controller가 받고 →
+    로직은 Service에서 처리하고 →
+    DB 처리는 Mapper가 한다.
+
+요청 -> 톰켓 -> 필터(시큐리티) -> 서블릿 -> 컨트롤러
